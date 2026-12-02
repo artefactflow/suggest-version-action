@@ -232,6 +232,32 @@ The action itself only reads from the ArtefactFlow API and needs no GitHub token
 
 This is a container action, so it runs on Linux runners only. Windows and macOS runners cannot run it.
 
+## Pinning a version
+
+`@v1` follows the newest `1.x` release: you get fixes without changing your workflow, but you also run whatever `v1` points at on your next run. To run exactly the code you reviewed, pin the action to a full commit SHA, and keep the version as a comment:
+
+```yaml
+- uses: artefactflow/suggest-version-action@a8d2580c70fa5dc021fa38f06da8b149498917dc # v1.0.2
+```
+
+Take the SHA of a release from its tag: `git ls-remote https://github.com/artefactflow/suggest-version-action refs/tags/v1.0.2`, or the commit shown on the release page.
+
+A pinned SHA cannot be moved: not by us, and not by anyone who might gain access to this repository. The container image is pinned too: each release's `action.yml` names one exact image version, so the SHA fixes both the code and the image it runs.
+
+To keep pinned SHAs up to date, let Dependabot propose updates. It updates the SHA and the version comment together:
+
+```yaml
+# .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+```
+
+The examples in this README use `@v1` for readability.
+
 ## Troubleshooting
 
 | Symptom | Cause |
